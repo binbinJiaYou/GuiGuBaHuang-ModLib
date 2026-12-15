@@ -112,15 +112,18 @@ namespace ModLib.Helper
         private static void LoadConf(string modId, string filePath, string confName)
         {
             //DebugHelper.WriteLine($"Edit Conf: {confName}");
+            var isLocalText = string.Equals(confName, "localText", StringComparison.OrdinalIgnoreCase);
             var confProp = g.conf.GetType().GetProperty(confName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
             if (confProp == null)
                 return;
             var confObj = confProp.GetValue(g.conf) as ConfBase;
             dynamic confList = confObj.GetType().GetProperty("allConfList", BindingFlags.Public | BindingFlags.Instance).GetValue(confObj);
             var confListItemType = confList.GetType().GetGenericArguments()[0] as Type;
+            var chineseFallbackCount = 0;
             foreach (dynamic item in JsonConvert.DeserializeObject(File.ReadAllText(filePath)) as dynamic)
             {
                 dynamic confItem;
+                var hasChineseField = false;
                 var id = ParseHelper.Parse<int>(item.id.ToString());
                 var i = (int)confObj.GetItemIndex(id);
                 var loadedIdKey = $"{confName}:{id}";
@@ -210,6 +213,8 @@ namespace ModLib.Helper
                         else
                         {
                             var ns = n.ToString().Split(KEY_SPLIT_CHAR);
+                            if (isLocalText && ns.Any(ni => string.Equals(ni, "ch", StringComparison.OrdinalIgnoreCase)))
+                                hasChineseField = true;
                             if (ns.Length >= 1)
                             {
                                 foreach (var ni in ns)
@@ -219,8 +224,29 @@ namespace ModLib.Helper
                             }
                         }
                     }
+                    if (isLocalText)
+                    {
+                        var englishText = (string)confItem.en;
+                        var chineseText = (string)confItem.ch;
+                        var resolvedChineseText = ResolveChineseFallback(chineseText, englishText, hasChineseField);
+                        if (!string.Equals(chineseText, resolvedChineseText, StringComparison.Ordinal))
+                        {
+                            ObjectHelper.SetValue(confItem, "ch", resolvedChineseText, true);
+                            chineseFallbackCount++;
+                        }
+                    }
                 }
             }
+            if (chineseFallbackCount > 0)
+                DebugHelper.WriteLine($"LocalText: {Path.GetFileName(filePath)}: {chineseFallbackCount} missing Chinese text(s) fell back to English");
+        }
+
+        internal static string ResolveChineseFallback(string chineseText, string englishText, bool hasChineseField)
+        {
+            return !string.IsNullOrEmpty(englishText) &&
+                (!hasChineseField || string.IsNullOrEmpty(chineseText))
+                ? englishText
+                : chineseText;
         }
 
         /// <summary>

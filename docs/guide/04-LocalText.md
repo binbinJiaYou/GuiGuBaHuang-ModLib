@@ -7,6 +7,7 @@ Multi-language support for mods.
 **Main file:** `ModConf/<prefix>_localText.json`
 - Contains main game languages: `en` (English), `ch` (简体中文), `tc` (繁體中文), `kr` (한국어)
 - Properties: `id`, `key`, language codes (`en`, `ch`, `tc`, `kr`), `__name` (comment)
+- For a mod LocalText row loaded by ModLib, a missing or empty `ch` falls back to that row's `en`. An explicit non-empty `ch` is kept; the fallback is recalculated from each config row whenever it is loaded.
 
 **Locale subfolders:** `ModConf/<lang>/<prefix>_localText.json`
 - ModLib supports more languages than the 4 of the game: `de`, `es`, `fr`, `ja`, `la`, `ru`, `th`, `vi` (GuiGuBaHuang-ModLib/Translate/consts.py `DEFAULT_TARGET_LANGUAGES`)
