@@ -5,7 +5,7 @@
     "signingKeyId": "2026-12-modlib",
     "versionFile": "ModProject/ModCode/ModMain/ModMain.cs",
     "versionPattern": "Version\\s*=>\\s*\"([^\"]+)\"",
-    "steamWorkshopPath": "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\1468810",
+    "steamWorkshopPath": "D:\\Program Files (x86)\\Steam\\steamapps\\common\\鬼谷八荒\\ModExportData",
     "autoBuildDebounceSeconds": 300,
     "rapidChangeDebounceSeconds": 5
 }
