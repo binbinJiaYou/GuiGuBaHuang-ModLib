@@ -13,7 +13,7 @@ if (!(Test-Path $settingsPath)) {
     exit 1
 }
 
-$settings = Get-Content -Path $settingsPath -Raw | ConvertFrom-Json
+$settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $projectId = $settings.projectId
 $modName = $settings.modName
 

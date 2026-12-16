@@ -5,7 +5,7 @@ param([Parameter(Mandatory = $true)][string]$ProjectScripts)
 $ErrorActionPreference = "Stop"
 
 # Read settings
-$settings = Get-Content "$ProjectScripts\settings.json" | ConvertFrom-Json
+$settings = Get-Content -LiteralPath "$ProjectScripts\settings.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 
 # Define paths
 $projectId = $settings.projectId
